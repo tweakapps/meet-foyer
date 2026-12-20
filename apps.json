@@ -5,7 +5,63 @@
   "iconURL": "https://raw.githubusercontent.com/tweakapps/meet-foyer/main/icons/foyer.png",
   "tintColor": "#0B0B0C",
   "website": "https://meetfoyer.app",
-  "featuredApps": [],
-  "apps": [],
-  "news": []
+  "featuredApps": [
+    "com.tweakapps.foyer",
+    "com.tweakapps.foyer"
+  ],
+  "apps": [
+    {
+      "name": "Foyer for iPhone",
+      "bundleIdentifier": "com.tweakapps.foyer",
+      "developerName": "tweakapps",
+      "subtitle": "Your media library on iPhone",
+      "localizedDescription": "Foyer is a calm, simple way to watch your family media library on iPhone.",
+      "iconURL": "https://raw.githubusercontent.com/tweakapps/meet-foyer/main/icons/foyer.png",
+      "tintColor": "#0B0B0C",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.1",
+          "buildVersion": "6",
+          "date": "2026-12-20T10:17:02Z",
+          "localizedDescription": "Foyer 1.1 (6)\n## Build 6: what to notice (Apple TV and iPhone)\n**Engine: AetherEngine 7.83.0** (d32ebee2), commit f90f1b02, branch slice4-engine-integration (on origin).\nAdd-ons are off, the same code as the store build. Its four new start/seek options are all OFF: none passed your clear-gain rule.\n### New in this build: check these first\n1. **Upscaling, 720p film:**\n   - Play it with Settings > Playback > Picture > Sharper upscaling OFF. Note how the edges look on text, hair and faces.\n   - Turn it on at **Sharp**, from the same place, without leaving the film. It reloads once at the same position.\n   - Look for: sharper edges, no ringing halos, no dropped frames or stutter (watch a slow pan).\n   - What's playing > Details and Report a problem should say what was applied, and whether the engine switched it off for the session.\n   - Try **Sharpest** once too. If the engine drops it under load, it should say so.\n   - Animation should get the line-art scaler: what's playing should say so on an animated title.\n2. **1080p on your 4K TV:** the \"Also for 1080p on a 4K TV\" switch. Off, a 1080p film is not upscaled; on, it is.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-6-f90f1b0/Foyer-ios-f90f1b0.ipa",
+          "size": 28858559,
+          "minOSVersion": "26.0"
+        }
+      ]
+    },
+    {
+      "name": "Foyer for Apple TV",
+      "bundleIdentifier": "com.tweakapps.foyer",
+      "developerName": "tweakapps",
+      "subtitle": "Your media library on Apple TV",
+      "localizedDescription": "Foyer is a calm, simple way to watch your family media library on Apple TV.",
+      "iconURL": "https://raw.githubusercontent.com/tweakapps/meet-foyer/main/icons/foyer.png",
+      "tintColor": "#0B0B0C",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.1",
+          "buildVersion": "6",
+          "date": "2026-12-20T10:17:02Z",
+          "localizedDescription": "Foyer 1.1 (6)\n## Build 6: what to notice (Apple TV and iPhone)\n**Engine: AetherEngine 7.83.0** (d32ebee2), commit f90f1b02, branch slice4-engine-integration (on origin).\nAdd-ons are off, the same code as the store build. Its four new start/seek options are all OFF: none passed your clear-gain rule.\n### New in this build: check these first\n1. **Upscaling, 720p film:**\n   - Play it with Settings > Playback > Picture > Sharper upscaling OFF. Note how the edges look on text, hair and faces.\n   - Turn it on at **Sharp**, from the same place, without leaving the film. It reloads once at the same position.\n   - Look for: sharper edges, no ringing halos, no dropped frames or stutter (watch a slow pan).\n   - What's playing > Details and Report a problem should say what was applied, and whether the engine switched it off for the session.\n   - Try **Sharpest** once too. If the engine drops it under load, it should say so.\n   - Animation should get the line-art scaler: what's playing should say so on an animated title.\n2. **1080p on your 4K TV:** the \"Also for 1080p on a 4K TV\" switch. Off, a 1080p film is not upscaled; on, it is.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-6-f90f1b0/Foyer-tvos-f90f1b0.ipa",
+          "size": 39315160,
+          "minOSVersion": "26.0"
+        }
+      ]
+    }
+  ],
+  "news": [
+    {
+      "title": "Foyer 1.1 (6)",
+      "identifier": "v1.1-6-f90f1b0",
+      "caption": "Foyer 1.1 (6)\n## Build 6: what to notice (Apple TV and iPhone)",
+      "date": "2026-12-20T10:17:02Z",
+      "tintColor": "#0B0B0C",
+      "notify": false,
+      "appID": "com.tweakapps.foyer"
+    }
+  ]
 }
