@@ -1,0 +1,45 @@
+{
+  "name": "string",
+  "subtitle": "string",
+  "description": "string",
+  "iconURL": "string",
+  "tintColor": "string",
+  "website": "string",
+  "featuredApps": [
+    "string"
+  ],
+  "apps": [
+    {
+      "name": "string",
+      "bundleIdentifier": "string",
+      "developerName": "string",
+      "subtitle": "string",
+      "localizedDescription": "string",
+      "iconURL": "string",
+      "tintColor": "string",
+      "category": "string",
+      "versions": [
+        {
+          "version": "string",
+          "buildVersion": "string",
+          "date": "string",
+          "localizedDescription": "string",
+          "downloadURL": "string",
+          "size": "integer",
+          "minOSVersion": "string"
+        }
+      ]
+    }
+  ],
+  "news": [
+    {
+      "title": "string",
+      "identifier": "string",
+      "caption": "string",
+      "date": "string",
+      "tintColor": "string",
+      "notify": "boolean",
+      "appID": "string"
+    }
+  ]
+}

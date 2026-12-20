@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Publish one Foyer build folder to tweakapps/meet-foyer.
+# Usage: ./publish.sh [--dry-run] <build-folder>
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY=/usr/bin/python3
+TOOL="$ROOT/tools/update_source.py"
+DRY=0
+FOLDER=""
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY=1 ;;
+    -h|--help) echo "Usage: $0 [--dry-run] <build-folder>"; exit 0 ;;
+    -*) echo "ERROR: unknown option $arg" >&2; exit 2 ;;
+    *) [ -z "$FOLDER" ] && FOLDER="$arg" || { echo "ERROR: one folder only" >&2; exit 2; } ;;
+  esac
+done
+[ -n "$FOLDER" ] || { echo "Usage: $0 [--dry-run] <build-folder>" >&2; exit 2; }
+FOLDER="${FOLDER/#\~/$HOME}"
+
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/foyer-publish.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+NOW="${FOYER_NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+
+# 1. Validate everything before any change.
+"$PY" "$TOOL" plan --folder "$FOLDER" --now "$NOW" --out "$TMP/plan.json" || exit 1
+pj() { jq -r "$1" "$TMP/plan.json"; }
+TAG="$(pj .tag)"; TITLE="$(pj .title)"
+pj .log > "$TMP/notes.txt"
+IOS_FILE="$(pj .ios.file)"; TV_FILE="$(pj .tvos.file)"
+echo "Build: $TITLE   tag: $TAG"
+
+# 2. Bring the checkout up to date (not in dry-run: it writes).
+if [ "$DRY" = 1 ]; then
+  echo "[dry-run] would run: git pull --ff-only"
+elif (cd "$ROOT" && git rev-parse -q --verify HEAD >/dev/null); then
+  (cd "$ROOT" && git pull --ff-only >/dev/null) || die "git pull --ff-only failed"
+else
+  echo "No commits yet in this checkout; skipping git pull."
+fi
+
+# 3. Build the new JSON in a temp file and validate it.
+STATUS="$("$PY" "$TOOL" merge --plan "$TMP/plan.json" --json "$ROOT/apps.json" --out "$TMP/apps.json")" \
+  || die "could not build apps.json"
+jq empty "$TMP/apps.json" || die "generated apps.json is not valid JSON"
+
+# 4. Does the release exist already? If so, read its state (read-only).
+RELEASE=missing
+UPLOADS=(); UNDRAFT=0
+if gh release view "$TAG" >/dev/null 2>&1; then
+  RELEASE=exists
+  REL_JSON="$(gh release view "$TAG" --json isDraft,assets)" || die "could not read release $TAG"
+  echo "$REL_JSON" | jq empty 2>/dev/null || die "could not read release $TAG (unexpected reply)"
+  [ "$(echo "$REL_JSON" | jq -r .isDraft)" = true ] && UNDRAFT=1
+  for pair in "$IOS_FILE:$(pj .ios.size)" "$TV_FILE:$(pj .tvos.size)"; do
+    f="${pair%%:*}"; want="${pair##*:}"
+    have="$(echo "$REL_JSON" | jq -r --arg n "$f" '[.assets[] | select(.name == $n)][0].size // "none"')"
+    if [ "$have" = none ]; then UPLOADS+=("$f")
+    elif [ "$have" != "$want" ]; then
+      die "release $TAG already has $f with $have bytes, but the local file has $want bytes. Nothing changed; fix or delete the release by hand."
+    fi
+  done
+fi
+
+if [ "$STATUS" = ALREADY ] && [ "$RELEASE" = exists ] && [ ${#UPLOADS[@]} = 0 ] && [ "$UNDRAFT" = 0 ]; then
+  echo "Foyer $TAG is already published. Nothing changed."
+  exit 0
+fi
+
+CMSG="Publish $(pj '.version + " (" + .build + ")"')"
+TRAILER="Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>"
+
+if [ "$DRY" = 1 ]; then
+  echo "== planned JSON change =="
+  "$PY" "$TOOL" diff --old "$ROOT/apps.json" --new "$TMP/apps.json" || true
+  echo "== release =="
+  RELDESC="$RELEASE"
+  [ "$RELEASE" = exists ] && RELDESC="exists, draft=$([ "$UNDRAFT" = 1 ] && echo yes || echo no), missing assets: ${UPLOADS[*]:-none}"
+  echo "tag: $TAG (release currently: $RELDESC)"
+  echo "title: $TITLE"
+  echo "assets: $IOS_FILE ($(pj .ios.size) bytes), $TV_FILE ($(pj .tvos.size) bytes)"
+  echo "notes:"; sed 's/^/  | /' "$TMP/notes.txt"
+  echo "== commit =="
+  echo "message: $CMSG"; echo "trailer: $TRAILER"
+  echo "== commands it would run =="
+  if [ "$RELEASE" = missing ]; then
+    echo "gh release create $TAG '$FOLDER/$IOS_FILE' '$FOLDER/$TV_FILE' --title '$TITLE' --notes-file <notes>"
+  else
+    for f in ${UPLOADS[@]+"${UPLOADS[@]}"}; do echo "gh release upload $TAG '$FOLDER/$f'   (missing from the release)"; done
+    [ "$UNDRAFT" = 1 ] && echo "gh release edit $TAG --draft=false   (release is a draft)"
+    [ ${#UPLOADS[@]} = 0 ] && [ "$UNDRAFT" = 0 ] && echo "(release already complete: no upload, no edit)"
+  fi
+  echo "git add apps.json icons publish.sh tools tests README.md"
+  echo "git commit -m '$CMSG' -m '$TRAILER'"
+  echo "git push origin main"
+  echo "[dry-run] nothing was changed."
+  exit 0
+fi
+
+# 5. Release first, so the JSON never points at missing files.
+if [ "$RELEASE" = missing ]; then
+  gh release create "$TAG" "$FOLDER/$IOS_FILE" "$FOLDER/$TV_FILE" \
+    --title "$TITLE" --notes-file "$TMP/notes.txt" >/dev/null \
+    || die "gh release create failed; apps.json not changed"
+  echo "Created release $TAG"
+else
+  for f in ${UPLOADS[@]+"${UPLOADS[@]}"}; do
+    gh release upload "$TAG" "$FOLDER/$f" >/dev/null || die "gh release upload $f failed; apps.json not changed"
+    echo "Uploaded $f to release $TAG"
+  done
+  if [ "$UNDRAFT" = 1 ]; then
+    gh release edit "$TAG" --draft=false >/dev/null || die "gh release edit failed; apps.json not changed"
+    echo "Published draft release $TAG"
+  fi
+  [ ${#UPLOADS[@]} = 0 ] && [ "$UNDRAFT" = 0 ] && echo "Release $TAG already complete; not uploading again."
+fi
+
+# 6. Install the JSON, commit and push.
+cp "$TMP/apps.json" "$ROOT/apps.json.new" && mv "$ROOT/apps.json.new" "$ROOT/apps.json"
+cd "$ROOT"
+for p in apps.json icons publish.sh tools tests README.md; do [ -e "$p" ] && git add "$p"; done
+if git diff --cached --quiet; then
+  echo "Nothing to commit."
+else
+  git commit -q -m "$CMSG" -m "$TRAILER"
+  git push -q origin main
+  echo "Pushed: $CMSG"
+fi
+echo "Published $TITLE"
