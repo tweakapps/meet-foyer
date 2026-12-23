@@ -22,6 +22,15 @@
       "versions": [
         {
           "version": "1.1",
+          "buildVersion": "8",
+          "date": "2026-12-23T17:08:20Z",
+          "localizedDescription": "Foyer 1.1 (8)\n- A fix for films that would not start on the newest iPhone and Apple TV software, with the message \"Operation not permitted\".\n- You can change the audio language when a video plays in the backup player.\n- Clearer words for adding your own Seekr key.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-8-ec351bf/Foyer-ios-ec351bf.ipa",
+          "size": 29153975,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.1",
           "buildVersion": "7",
           "date": "2026-12-21T22:20:09Z",
           "localizedDescription": "Foyer 1.1 (7)\n- Subtitles you download are kept on this device only. Foyer never saves a subtitle to your server.\n- Search results for subtitles come from Foyer's own providers. Embedded subtitles and the ones your server already has work as before.\n- A subtitle you picked is remembered per profile, and only for the same version of a title.\n- Clearer messages when a version is gone or can't be played, with Try Again and Choose Version.\n- Clearer sign-in errors, and plain words for adding, switching and removing a server.\n- \"Save Watch History To\" now says exactly where your history is saved.\n- Signing in to Trakt or SIMKL no longer turns on saving by itself.\n- On Apple TV, a series opened from Search plays the episode you opened.",
@@ -52,6 +61,15 @@
       "versions": [
         {
           "version": "1.1",
+          "buildVersion": "8",
+          "date": "2026-12-23T17:08:20Z",
+          "localizedDescription": "Foyer 1.1 (8)\n- A fix for films that would not start on the newest iPhone and Apple TV software, with the message \"Operation not permitted\".\n- You can change the audio language when a video plays in the backup player.\n- Clearer words for adding your own Seekr key.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-8-ec351bf/Foyer-tvos-ec351bf.ipa",
+          "size": 39664529,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.1",
           "buildVersion": "7",
           "date": "2026-12-21T22:20:09Z",
           "localizedDescription": "Foyer 1.1 (7)\n- Subtitles you download are kept on this device only. Foyer never saves a subtitle to your server.\n- Search results for subtitles come from Foyer's own providers. Embedded subtitles and the ones your server already has work as before.\n- A subtitle you picked is remembered per profile, and only for the same version of a title.\n- Clearer messages when a version is gone or can't be played, with Try Again and Choose Version.\n- Clearer sign-in errors, and plain words for adding, switching and removing a server.\n- \"Save Watch History To\" now says exactly where your history is saved.\n- Signing in to Trakt or SIMKL no longer turns on saving by itself.\n- On Apple TV, a series opened from Search plays the episode you opened.",
@@ -72,6 +90,15 @@
     }
   ],
   "news": [
+    {
+      "title": "Foyer 1.1 (8)",
+      "identifier": "v1.1-8-ec351bf",
+      "caption": "Foyer 1.1 (8)\n- A fix for films that would not start on the newest iPhone and Apple TV software, with the message \"Operation not permitted\".",
+      "date": "2026-12-23T17:08:20Z",
+      "tintColor": "#0B0B0C",
+      "notify": false,
+      "appID": "com.tweakapps.foyer"
+    },
     {
       "title": "Foyer 1.1 (7)",
       "identifier": "v1.1-7-52df0c2",
