@@ -22,6 +22,15 @@
       "versions": [
         {
           "version": "1.1",
+          "buildVersion": "9",
+          "date": "2026-12-27T08:49:50Z",
+          "localizedDescription": "Foyer 1.1 (9)\n- Preview pictures now appear while you scan through a film, and they match the place you land on.\n- Sign in to Trakt on Apple TV by scanning a QR code with your phone. No more typing a code.\n- Home opens faster.\n- Foyer remembers where you stopped, and no longer marks things as watched when they weren't.\n- Watch Later now works on Apple TV.\n- Clearer messages when your watch history couldn't be sent.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-9-ced87a4/Foyer-ios-ced87a4.ipa",
+          "size": 29562750,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.1",
           "buildVersion": "8",
           "date": "2026-12-23T17:08:20Z",
           "localizedDescription": "Foyer 1.1 (8)\n- A fix for films that would not start on the newest iPhone and Apple TV software, with the message \"Operation not permitted\".\n- You can change the audio language when a video plays in the backup player.\n- Clearer words for adding your own Seekr key.",
@@ -61,6 +70,15 @@
       "versions": [
         {
           "version": "1.1",
+          "buildVersion": "9",
+          "date": "2026-12-27T08:49:50Z",
+          "localizedDescription": "Foyer 1.1 (9)\n- Preview pictures now appear while you scan through a film, and they match the place you land on.\n- Sign in to Trakt on Apple TV by scanning a QR code with your phone. No more typing a code.\n- Home opens faster.\n- Foyer remembers where you stopped, and no longer marks things as watched when they weren't.\n- Watch Later now works on Apple TV.\n- Clearer messages when your watch history couldn't be sent.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-9-ced87a4/Foyer-tvos-ced87a4.ipa",
+          "size": 40081950,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.1",
           "buildVersion": "8",
           "date": "2026-12-23T17:08:20Z",
           "localizedDescription": "Foyer 1.1 (8)\n- A fix for films that would not start on the newest iPhone and Apple TV software, with the message \"Operation not permitted\".\n- You can change the audio language when a video plays in the backup player.\n- Clearer words for adding your own Seekr key.",
@@ -90,6 +108,15 @@
     }
   ],
   "news": [
+    {
+      "title": "Foyer 1.1 (9)",
+      "identifier": "v1.1-9-ced87a4",
+      "caption": "Foyer 1.1 (9)\n- Preview pictures now appear while you scan through a film, and they match the place you land on.",
+      "date": "2026-12-27T08:49:50Z",
+      "tintColor": "#0B0B0C",
+      "notify": false,
+      "appID": "com.tweakapps.foyer"
+    },
     {
       "title": "Foyer 1.1 (8)",
       "identifier": "v1.1-8-ec351bf",
