@@ -18,8 +18,8 @@
 - Films start again on the newest iPhone and Apple TV software.
 
 ## What's coming
-1. Everyday watching: choose what a Continue Watching card does, "Still Watching?", better handling of short or incomplete files, subtitles without signing in.
-2. A cleaner app, and anime tracked correctly.
+1. Everyday watching: choose what a Continue Watching card does, "Still Watching?", better handling of short or incomplete files, search for subtitles without signing in.
+2. A cleaner app, anime tracked correctly, and a few subtitle downloads without an account.
 3. Settings and polish: one place for accounts, better Arabic, easier to use with VoiceOver.
 4. Library: a new tab with Watch Later, Favorites, your shows and what's coming up.
 5. More: trailers, translated subtitles, skipping intros by sound.
