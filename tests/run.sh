@@ -62,15 +62,14 @@ newbox() { # creates sandbox clone SB with pristine files, fresh fake-gh state
   git clone -q "$d/remote.git" "$d/repo" 2>/dev/null
   cp "$REPO/publish.sh" "$d/repo/"; cp -R "$REPO/tools" "$d/repo/tools"
   cp -R "$REPO/icons" "$d/repo/icons"; cp "$REPO/README.md" "$d/repo/"
-  $PY "$REPO/tools/update_source.py" init --dir "$d/repo"
+  $PY "$REPO/tools/update_source.py" init --out "$d/repo/apps.json"
   ( cd "$d/repo" && rm -rf tools/__pycache__ && git checkout -q -b main 2>/dev/null; git add -A && git commit -q -m init && git push -q origin main )
   SB="$d/repo"; export GH_LOG="$d/gh.log" GH_STATE="$d/state"; : > "$GH_LOG"
 }
 pub() { ( cd "$SB" && FOYER_NOW="$NOW" ./publish.sh "$@" ); }   # uses $NOW
 NOW=2026-12-20T12:00:00Z
 sum() { ( cd "$SB" && find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 shasum | shasum | cut -c1-40 ); }
-j() { $H get "$SB/apps.json" "$1"; }      # the iPhone list
-jt() { $H get "$SB/apps-tv.json" "$1"; }  # the Apple TV list
+j() { $H get "$SB/apps.json" "$1"; }
 same() { [ "$(shasum < "$1")" = "$(shasum < "$2")" ]; }
 ghcreates() { grep -c '^gh release create' "$GH_LOG" || true; }
 ghcalls() { grep -c "^gh $1" "$GH_LOG" || true; }
@@ -82,38 +81,30 @@ print(json.dumps({"isDraft":sys.argv[1]=="true","assets":[{"name":os.path.basena
 
 # ---- 1. initial file parses and matches the model shape
 newbox
-for f in apps.json apps-tv.json; do
-  check "initial $f parses" jq empty "$SB/$f"
-  check "initial $f matches model shape" $H shape "$SB/$f" "$SHAPE"
-done
+check "initial apps.json parses" jq empty "$SB/apps.json"
+check "initial apps.json matches model shape" $H shape "$SB/apps.json" "$SHAPE"
 check "icon is a byte-identical copy" cmp "$SB/icons/foyer.png" "$REPO/icons/foyer.png"
 
 # ---- 2. JSON update with fixture plists
 B="$WORK/b1"; $H mkbuild "$B" --commit abc1234 --version 1.1 --build 6 --minos 26.0
 out="$(pub "$B" 2>&1)"; rc=$?
 [ $rc = 0 ] && ok "publish succeeds" || bad "publish succeeds" "$out"
-[ "$(j '[a["name"] for a in d["apps"]]')" = "['Foyer for iPhone']" ] && ok "iPhone list holds only the iPhone app" || bad "iPhone list holds only the iPhone app"
-[ "$(jt '[a["name"] for a in d["apps"]]')" = "['Foyer for Apple TV']" ] && ok "Apple TV list holds only the Apple TV app" || bad "Apple TV list holds only the Apple TV app"
-[ "$(j 'd["name"]')" = "Foyer for iPhone" ] && [ "$(jt 'd["name"]')" = "Foyer for Apple TV" ] && ok "each list has its own name" || bad "each list has its own name"
-[ "$(j '"iPhone" in d["subtitle"] and "iPhone" in d["description"] and "Apple TV" not in d["subtitle"]+d["description"]')" = True ] && ok "iPhone list words name only the iPhone" || bad "iPhone list words name only the iPhone"
-[ "$(jt '"Apple TV" in d["subtitle"] and "Apple TV" in d["description"] and "iPhone" not in d["subtitle"]+d["description"]')" = True ] && ok "Apple TV list words name only the Apple TV" || bad "Apple TV list words name only the Apple TV"
+[ "$(j '[a["name"] for a in d["apps"]]')" = "['Foyer for iPhone', 'Foyer for Apple TV']" ] && ok "one list, iPhone first, then Apple TV" || bad "one list, iPhone first, then Apple TV"
+[ ! -e "$SB/apps-tv.json" ] && ok "no second list is written" || bad "no second list is written"
+[ "$(j 'd["name"]+"|"+d["subtitle"]+"|"+d["description"]')" = "Foyer|Family builds of Foyer for iPhone and Apple TV|Family builds of Foyer, a simple way to watch your media library on iPhone and Apple TV." ] && ok "source name and words cover both devices" || bad "source name and words cover both devices"
 [ "$(j 'd["apps"][0]["bundleIdentifier"]')" = "com.example.foyer" ] && ok "iOS bundle id read from IPA" || bad "iOS bundle id read from IPA"
-[ "$(jt 'd["apps"][0]["bundleIdentifier"]')" = "com.example.foyer.tv" ] && ok "tvOS bundle id read from IPA" || bad "tvOS bundle id read from IPA"
-[ "$(j 'd["featuredApps"]')" = "['com.example.foyer']" ] && [ "$(jt 'd["featuredApps"]')" = "['com.example.foyer.tv']" ] && ok "featuredApps holds each list's own app once" || bad "featuredApps holds each list's own app once"
+[ "$(j 'd["apps"][1]["bundleIdentifier"]')" = "com.example.foyer.tv" ] && ok "tvOS bundle id read from IPA" || bad "tvOS bundle id read from IPA"
+[ "$(j 'd["featuredApps"]')" = "['com.example.foyer', 'com.example.foyer.tv']" ] && ok "featuredApps lists both" || bad "featuredApps lists both"
 [ "$(j 'd["apps"][0]["versions"][0]["version"]+"/"+d["apps"][0]["versions"][0]["buildVersion"]+"/"+d["apps"][0]["versions"][0]["minOSVersion"]')" = "1.1/6/26.0" ] && ok "version, build, minOS read" || bad "version, build, minOS read"
 [ "$(j 'd["apps"][0]["versions"][0]["size"]')" = "$(stat -f %z "$B/Foyer-ios-abc1234.ipa")" ] && ok "size is IPA byte size" || bad "size is IPA byte size"
 [ "$(j 'd["apps"][0]["versions"][0]["downloadURL"]')" = "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-6-abc1234/Foyer-ios-abc1234.ipa" ] && ok "iPhone downloadURL is the release asset" || bad "iPhone downloadURL is the release asset"
-[ "$(jt 'd["apps"][0]["versions"][0]["size"]')" = "$(stat -f %z "$B/Foyer-tvos-abc1234.ipa")" ] && ok "Apple TV size is IPA byte size" || bad "Apple TV size is IPA byte size"
-[ "$(jt 'd["apps"][0]["versions"][0]["downloadURL"]')" = "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-6-abc1234/Foyer-tvos-abc1234.ipa" ] && ok "downloadURL is the release asset" || bad "downloadURL is the release asset"
+[ "$(j 'd["apps"][1]["versions"][0]["size"]')" = "$(stat -f %z "$B/Foyer-tvos-abc1234.ipa")" ] && ok "Apple TV size is IPA byte size" || bad "Apple TV size is IPA byte size"
+[ "$(j 'd["apps"][1]["versions"][0]["downloadURL"]')" = "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-6-abc1234/Foyer-tvos-abc1234.ipa" ] && ok "downloadURL is the release asset" || bad "downloadURL is the release asset"
 [ "$(j 'd["apps"][0]["versions"][0]["date"]')" = "$NOW" ] && ok "date is ISO 8601 UTC" || bad "date is ISO 8601 UTC"
-for f in apps.json apps-tv.json; do
-  check "output $f matches model shape" $H shape "$SB/$f" "$SHAPE"
-  check "output $f parses" jq empty "$SB/$f"
-done
+check "output matches model shape" $H shape "$SB/apps.json" "$SHAPE"
+check "output parses" jq empty "$SB/apps.json"
 [ "$(j 'd["news"][0]["title"]+"|"+d["news"][0]["appID"]')" = "Foyer 1.1 (6)|com.example.foyer" ] && ok "news item title and iPhone appID" || bad "news item title and iPhone appID"
-[ "$(jt 'd["news"][0]["title"]+"|"+d["news"][0]["appID"]')" = "Foyer 1.1 (6)|com.example.foyer.tv" ] && ok "news item title and Apple TV appID" || bad "news item title and Apple TV appID"
-[ "$(j 'd["news"][0]["identifier"]')" = v1.1-6-abc1234 ] && [ "$(jt 'd["news"][0]["identifier"]')" = v1.1-6-abc1234 ] && ok "news identifier is the same in both lists" || bad "news identifier is the same in both lists"
-[ "$(git -C "$SB" show --name-only --format= HEAD | sort | tr '\n' ' ')" = "README.md apps-tv.json apps.json " ] && ok "both lists and README.md go out in one commit" || bad "both lists and README.md go out in one commit" "$(git -C "$SB" show --name-only --format= HEAD | tr '\n' ' ')"
+[ "$(git -C "$SB" show --name-only --format= HEAD | sort | tr '\n' ' ')" = "README.md apps.json " ] && ok "the list and README.md go out in one commit" || bad "the list and README.md go out in one commit" "$(git -C "$SB" show --name-only --format= HEAD | tr '\n' ' ')"
 [ "$(ghcreates)" = 1 ] && ok "one release created" || bad "one release created"
 grep -q 'release create v1.1-6-abc1234 .*Foyer-ios-abc1234.ipa .*Foyer-tvos-abc1234.ipa' "$GH_LOG" && ok "both IPAs uploaded, decoy .ipa.zip not" || bad "both IPAs uploaded"
 grep -q 'ipa.zip' "$GH_LOG" && bad "decoy .ipa.zip never matched" || ok "decoy .ipa.zip never matched"
@@ -132,7 +123,7 @@ echo "$out" | grep -q 'WARNING: WHAT-TO-NOTICE.md has no' && bad "no fallback wa
 before="$(sum)"; gh_before="$(ghcreates)"
 out2="$(pub "$B" 2>&1)"; rc=$?
 [ $rc = 0 ] && echo "$out2" | grep -q 'already published' && ok "second run reports already published" || bad "second run reports already published" "$out2"
-[ "$(j 'len(d["apps"][0]["versions"])')" = 1 ] && [ "$(j 'len(d["news"])')" = 1 ] && [ "$(jt 'len(d["apps"][0]["versions"])')" = 1 ] && [ "$(jt 'len(d["news"])')" = 1 ] && ok "second run adds no second entry" || bad "second run adds no second entry"
+[ "$(j 'len(d["apps"][0]["versions"])')" = 1 ] && [ "$(j 'len(d["news"])')" = 1 ] && [ "$(j 'len(d["apps"][1]["versions"])')" = 1 ] && ok "second run adds no second entry" || bad "second run adds no second entry"
 [ "$(ghcreates)" = "$gh_before" ] && ok "second run uploads nothing" || bad "second run uploads nothing"
 [ "$before" = "$(sum)" ] && ok "second run changes nothing on disk" || bad "second run changes nothing on disk"
 [ "$(git -C "$SB" rev-list --count HEAD)" = 2 ] && ok "second run makes no commit" || bad "second run makes no commit"
@@ -163,12 +154,12 @@ for n in 1 2 3 4 5 6; do
   FOYER_NOW="2026-12-2${n}T10:00:00Z"; NOW="$FOYER_NOW" pub "$B" >/dev/null 2>&1 || bad "publish build $n"
 done
 NOW=2026-12-20T12:00:00Z
-[ "$(j 'len(d["apps"][0]["versions"])')" = 5 ] && [ "$(jt 'len(d["apps"][0]["versions"])')" = 5 ] && ok "versions capped at 5 per app" || bad "versions capped at 5 per app"
-[ "$(j 'len(d["news"])')" = 5 ] && [ "$(jt 'len(d["news"])')" = 5 ] && ok "news capped at 5" || bad "news capped at 5"
+[ "$(j 'len(d["apps"][0]["versions"])')" = 5 ] && [ "$(j 'len(d["apps"][1]["versions"])')" = 5 ] && ok "versions capped at 5 per app" || bad "versions capped at 5 per app"
+[ "$(j 'len(d["news"])')" = 5 ] && ok "news capped at 5" || bad "news capped at 5"
 [ "$(j '[v["buildVersion"] for v in d["apps"][0]["versions"]]')" = "['6', '5', '4', '3', '2']" ] && ok "newest first, oldest dropped (versions)" || bad "newest first, oldest dropped (versions)"
 [ "$(j '[n["title"] for n in d["news"]][-1]')" = "Foyer 1.1 (2)" ] && ok "oldest dropped (news)" || bad "oldest dropped (news)"
-[ "$(jt '[v["buildVersion"] for v in d["apps"][0]["versions"]]')" = "['6', '5', '4', '3', '2']" ] && ok "newest first in the Apple TV list too" || bad "newest first in the Apple TV list too"
-for f in apps.json apps-tv.json; do check "capped $f matches model shape" $H shape "$SB/$f" "$SHAPE"; done
+[ "$(j '[v["buildVersion"] for v in d["apps"][1]["versions"]]')" = "['6', '5', '4', '3', '2']" ] && ok "newest first for the Apple TV app too" || bad "newest first for the Apple TV app too"
+check "capped output matches model shape" $H shape "$SB/apps.json" "$SHAPE"
 [ "$(ghcreates)" = 6 ] && ok "six releases created, none dropped" || bad "six releases created, none dropped"
 
 # ---- 8. bad or missing IPA: clear message, nothing changes
@@ -185,47 +176,52 @@ newbox; B="$WORK/d3"; rm -rf "$B"; $H mkbuild "$B" --commit abc1234; mv "$B/Foye
 before="$(sum)"; out="$(pub "$B" 2>&1)"; rc=$?
 [ $rc != 0 ] && echo "$out" | grep -q 'different commit' && [ "$before" = "$(sum)" ] && ok "mismatched commit ids refused" || bad "mismatched commit ids refused" "$out"
 
-# ---- 9. same bundle id on both apps is normal now: one app per list, no warning
+# ---- 9. same bundle id on both apps is normal: no warning
 newbox; B="$WORK/e"; rm -rf "$B"; $H mkbuild "$B" --commit abc1234 --same-bundle
 out="$(pub "$B" 2>&1)"; rc=$?
 [ $rc = 0 ] && ! echo "$out" | grep -q WARNING && ok "shared bundle id publishes without a warning" || bad "shared bundle id publishes without a warning" "$out"
-[ "$(j 'd["featuredApps"]')" = "['com.example.foyer']" ] && [ "$(jt 'd["featuredApps"]')" = "['com.example.foyer']" ] && ok "shared bundle id: once in each list" || bad "shared bundle id: once in each list"
+[ "$(j 'd["featuredApps"]')" = "['com.example.foyer', 'com.example.foyer']" ] && ok "featuredApps keeps both (duplicates allowed)" || bad "featuredApps keeps both"
 
-# ---- 9b. a list that would hold the same bundle id twice is refused
-for f in apps.json apps-tv.json; do
+# ---- 9b. anything but exactly the two apps is refused
+while IFS='|' read -r what change; do
   newbox; B="$WORK/e2"; rm -rf "$B"; $H mkbuild "$B" --commit abc1234 --build 5 --same-bundle
-  pub "$B" >/dev/null 2>&1; $H dupapp "$SB/$f"; git -C "$SB" commit -qam dup; git -C "$SB" push -q origin main; : > "$GH_LOG"
+  pub "$B" >/dev/null 2>&1; $H edit "$SB/apps.json" "$change"; git -C "$SB" commit -qam change; git -C "$SB" push -q origin main; : > "$GH_LOG"
   B="$WORK/e3"; rm -rf "$B"; $H mkbuild "$B" --commit abc1235 --same-bundle
   before="$(sum)"; out="$(pub "$B" 2>&1)"; rc=$?
-  [ $rc != 0 ] && echo "$out" | grep -q "^ERROR: $f .*same bundle id.*twice" && [ "$before" = "$(sum)" ] && [ "$(ghcreates)" = 0 ] \
-    && ok "same bundle id twice in $f refused, nothing changed" || bad "same bundle id twice in $f refused, nothing changed" "$out"
-done
+  [ $rc != 0 ] && echo "$out" | grep -q '^ERROR: apps.json must hold exactly' && [ "$before" = "$(sum)" ] && [ "$(ghcreates)" = 0 ] \
+    && ok "refused, nothing changed: $what" || bad "refused, nothing changed: $what" "$out"
+done <<'CHANGES'
+an app there twice|d["apps"].append(d["apps"][0])
+a third app|d["apps"].append(dict(d["apps"][0], name="Foyer for Mac"))
+the Apple TV app missing|del d["apps"][1]
+the iPhone app missing|del d["apps"][0]
+an app with another name|d["apps"][1]["name"] = "Foyer TV"
+the Apple TV app first|d["apps"].reverse()
+CHANGES
 
-# ---- 9c. one list up to date, the other not: only the other is repaired
-for lost in apps.json apps-tv.json; do
-  newbox; kept=apps.json; [ $lost = apps.json ] && kept=apps-tv.json
-  for n in 5 6 7; do B="$WORK/r$n"; rm -rf "$B"; $H mkbuild "$B" --commit "abc123$n" --build $n
-    ( NOW="2026-12-2${n}T10:00:00Z"; pub "$B" ) >/dev/null 2>&1; done
-  cp "$SB/$lost" "$WORK/want.json"; cp "$SB/$kept" "$WORK/kept.json"; cp "$SB/README.md" "$WORK/readme.want"
-  $H dropbuild "$SB/$lost" 6; git -C "$SB" commit -qam "lose build 6"; git -C "$SB" push -q origin main; : > "$GH_LOG"
+# ---- 9c. one app has the build, the other not: only the other is repaired
+for n in 0 1; do
+  who="$([ $n = 0 ] && echo iPhone || echo 'Apple TV')"
+  newbox
+  for b in 5 6 7; do B="$WORK/r$b"; rm -rf "$B"; $H mkbuild "$B" --commit "abc123$b" --build $b
+    ( NOW="2026-12-2${b}T10:00:00Z"; pub "$B" ) >/dev/null 2>&1; done
+  cp "$SB/apps.json" "$WORK/want.json"; cp "$SB/README.md" "$WORK/readme.want"
+  $H edit "$SB/apps.json" "del d['apps'][$n]['versions'][1], d['news'][1]"; git -C "$SB" commit -qam "lose build 6"; git -C "$SB" push -q origin main; : > "$GH_LOG"
   out="$(pub "$WORK/r6" 2>&1)"; rc=$?
-  [ $rc = 0 ] && ! echo "$out" | grep -q 'already published' && same "$SB/$lost" "$WORK/want.json" \
-    && ok "$lost repaired: same place, date and text as before" || bad "$lost repaired: same place, date and text as before" "$out"
-  [ $rc = 0 ] && same "$SB/$kept" "$WORK/kept.json" && [ "$(git -C "$SB" show --name-only --format= HEAD)" = "$lost" ] \
-    && ok "$lost repaired: $kept not touched, one file in the commit" || bad "$lost repaired: $kept not touched, one file in the commit"
-  [ "$(ghcreates)" = 0 ] && [ "$(ghcalls 'release upload')" = 0 ] && ok "$lost repaired: nothing uploaded" || bad "$lost repaired: nothing uploaded"
-  same "$SB/README.md" "$WORK/readme.want" && grep -q 'abc1237.ipa' "$SB/README.md" && ok "$lost repaired: direct links stay on the newest build" || bad "$lost repaired: direct links stay on the newest build"
-  pub "$WORK/r6" 2>&1 | grep -q 'already published' && ok "$lost repaired: now already published" || bad "$lost repaired: now already published"
+  [ $rc = 0 ] && ! echo "$out" | grep -q 'already published' && same "$SB/apps.json" "$WORK/want.json" \
+    && ok "$who repaired: same place, date and text; the rest untouched" || bad "$who repaired: same place, date and text; the rest untouched" "$out"
+  [ $rc = 0 ] && [ "$(git -C "$SB" show --name-only --format= HEAD)" = apps.json ] && [ "$(ghcreates)" = 0 ] && [ "$(ghcalls 'release upload')" = 0 ] \
+    && ok "$who repaired: one file in the commit, nothing uploaded" || bad "$who repaired: one file in the commit, nothing uploaded"
+  same "$SB/README.md" "$WORK/readme.want" && grep -q 'abc1237.ipa' "$SB/README.md" && ok "$who repaired: direct links stay on the newest build" || bad "$who repaired: direct links stay on the newest build"
+  pub "$WORK/r6" 2>&1 | grep -q 'already published' && ok "$who repaired: now already published" || bad "$who repaired: now already published"
 done
 
-# ---- 9d. one list not valid: neither is replaced, no release made
-for f in apps.json apps-tv.json; do
-  newbox; B="$WORK/v"; rm -rf "$B"; $H mkbuild "$B" --commit abc1234
-  echo '{ "apps": [' > "$SB/$f"; git -C "$SB" commit -qam broken; git -C "$SB" push -q origin main
-  before="$(sum)"; out="$(pub "$B" 2>&1)"; rc=$?
-  [ $rc != 0 ] && echo "$out" | grep -q "^ERROR: $f is not valid" && [ "$before" = "$(sum)" ] && [ "$(ghcreates)" = 0 ] \
-    && ok "broken $f: clear message, neither list replaced, no release" || bad "broken $f: clear message, neither list replaced, no release" "$out"
-done
+# ---- 9d. list not valid: nothing replaced, no release made
+newbox; B="$WORK/v"; rm -rf "$B"; $H mkbuild "$B" --commit abc1234
+echo '{ "apps": [' > "$SB/apps.json"; git -C "$SB" commit -qam broken; git -C "$SB" push -q origin main
+before="$(sum)"; out="$(pub "$B" 2>&1)"; rc=$?
+[ $rc != 0 ] && echo "$out" | grep -q '^ERROR: apps.json is not valid' && [ "$before" = "$(sum)" ] && [ "$(ghcreates)" = 0 ] \
+  && ok "broken apps.json: clear message, nothing replaced, no release" || bad "broken apps.json: clear message, nothing replaced, no release" "$out"
 
 # ---- 9e. words the family should not read
 while IFS='|' read -r word line; do
@@ -267,27 +263,11 @@ for bad_readme in 'no markers' '<!-- direct-links:end --> <!-- direct-links:star
     && ok "README markers wrong, nothing changed: $bad_readme" || bad "README markers wrong, nothing changed: $bad_readme" "$out"
 done
 
-# ---- 9g. the one-time conversion of an old combined list
-newbox; rm -f "$SB/apps-tv.json"; $H mkcombined "$SB/apps.json"; cp "$SB/apps.json" "$WORK/old.json"
-printf 'Foyer 1.1 (6)\n- Plain words\n- More\n' > "$WORK/log6.txt"
-conv() { $PY "$SB/tools/update_source.py" convert --dir "$SB" "$@"; }
-out="$(conv --log "6=$WORK/log6.txt" 2>&1)"; rc=$?
-[ $rc = 0 ] && ok "conversion succeeds" || bad "conversion succeeds" "$out"
-check "conversion keeps every version, date, size, link, news id and other text" $H converted "$WORK/old.json" "$SB/apps.json" "$SB/apps-tv.json" 6
-for f in apps.json apps-tv.json; do
-  check "converted $f matches model shape" $H shape "$SB/$f" "$SHAPE"
-  [ "$($H get "$SB/$f" 'd["apps"][0]["versions"][1]["localizedDescription"]+"/"+d["news"][1]["caption"]')" = "$(printf 'Foyer 1.1 (6)\n- Plain words\n- More/Foyer 1.1 (6)\n- Plain words')" ] && ok "converted $f: build 6 text and caption replaced" || bad "converted $f: build 6 text and caption replaced"
-done
-before="$(sum)"; out="$(conv 2>&1)"; rc=$?
-[ $rc != 0 ] && echo "$out" | grep -q '^ERROR: .*already' && [ "$before" = "$(sum)" ] && ok "second conversion refused, nothing changed" || bad "second conversion refused, nothing changed" "$out"
-
-# ---- 9h. the real lists in this repository
-[ "$($H get "$REPO/apps.json" '[a["name"] for a in d["apps"]]')" = "['Foyer for iPhone']" ] && ok "real apps.json: only the iPhone app" || bad "real apps.json: only the iPhone app"
-[ "$($H get "$REPO/apps-tv.json" '[a["name"] for a in d["apps"]]' 2>/dev/null)" = "['Foyer for Apple TV']" ] && ok "real apps-tv.json: only the Apple TV app" || bad "real apps-tv.json: only the Apple TV app"
-for f in apps.json apps-tv.json; do
-  check "real $f matches model shape" $H shape "$REPO/$f" "$SHAPE"
-  [ -f "$REPO/$f" ] && ! grep -Eiq 'aether|\bcommits?\b|\bbranch' "$REPO/$f" && ok "real $f: no words the family should not read" || bad "real $f: no words the family should not read"
-done
+# ---- 9g. the real list in this repository
+[ "$($H get "$REPO/apps.json" 'd["name"], [a["name"] for a in d["apps"]]')" = "('Foyer', ['Foyer for iPhone', 'Foyer for Apple TV'])" ] && ok "real apps.json: both apps, iPhone first" || bad "real apps.json: both apps, iPhone first"
+[ ! -e "$REPO/apps-tv.json" ] && ok "real apps-tv.json is gone" || bad "real apps-tv.json is gone"
+check "real apps.json matches model shape" $H shape "$REPO/apps.json" "$SHAPE"
+! grep -Eiq 'aether|\bcommits?\b|\bbranch' "$REPO/apps.json" && ok "real apps.json: no words the family should not read" || bad "real apps.json: no words the family should not read"
 
 # ---- 10. release exists but JSON missing: no re-upload, JSON updated
 newbox; B="$WORK/f"; rm -rf "$B"; $H mkbuild "$B" --commit abc1234
@@ -349,12 +329,12 @@ out="$(pub --dry-run "$B" 2>&1)"; rc=$?
 for want in 'Foyer 1.1 (6)' 'v1.1-6-abc1234' 'Foyer-ios-abc1234.ipa' 'Foyer-tvos-abc1234.ipa' 'Publish 1.1 (6)' 'gh release create' 'git push origin main' '"version": "1.1"'; do
   echo "$out" | grep -qF -- "$want" && ok "dry-run prints: $want" || bad "dry-run prints: $want"
 done
-for want in '+++ apps.json (planned)' '+++ apps-tv.json (planned)' '+++ README.md (planned)' 'git add apps.json apps-tv.json'; do
+for want in '+++ apps.json (planned)' '+++ README.md (planned)' 'git add apps.json icons'; do
   echo "$out" | grep -qF -- "$want" && ok "dry-run prints: $want" || bad "dry-run prints: $want"
 done
 
 # ---- 12. no secrets in the repo files
-! grep -rEiq 'ghp_|github_pat_|gho_|password|token' "$REPO/publish.sh" "$REPO/tools" "$REPO/README.md" "$REPO/apps.json" "$REPO/apps-tv.json" && ok "no token words in repo files" || bad "no token words in repo files"
+! grep -rEiq 'ghp_|github_pat_|gho_|password|token' "$REPO/publish.sh" "$REPO/tools" "$REPO/README.md" "$REPO/apps.json" && ok "no token words in repo files" || bad "no token words in repo files"
 
 echo
 echo "RESULT: $PASS passed, $FAIL failed"

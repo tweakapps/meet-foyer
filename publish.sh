@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Publish one Foyer build folder to tweakapps/meet-foyer.
-# Writes both lists (apps.json for iPhone, apps-tv.json for Apple TV) and the
-# direct links in README.md, in one commit.
+# Writes apps.json (both apps) and the direct links in README.md, in one commit.
 # Usage: ./publish.sh [--dry-run] <build-folder>
 set -euo pipefail
 
@@ -10,7 +9,7 @@ PY=/usr/bin/python3
 TOOL="$ROOT/tools/update_source.py"
 DRY=0
 FOLDER=""
-FILES=(apps.json apps-tv.json README.md)
+FILES=(apps.json README.md)
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY=1 ;;
@@ -48,10 +47,8 @@ fi
 # 3. Build the new files in a temp folder and validate them all.
 mkdir "$TMP/new"
 MERGED="$("$PY" "$TOOL" merge --plan "$TMP/plan.json" --dir "$ROOT" --out-dir "$TMP/new")" \
-  || die "could not build the lists; nothing changed"
-for f in apps.json apps-tv.json; do
-  jq -e . "$TMP/new/$f" >/dev/null || die "generated $f is not valid JSON; nothing changed"
-done
+  || die "could not build apps.json; nothing changed"
+jq -e . "$TMP/new/apps.json" >/dev/null || die "generated apps.json is not valid JSON; nothing changed"
 CHANGED=()
 for f in "${FILES[@]}"; do
   if echo "$MERGED" | grep -qxF "$f ALREADY"; then echo "$f: up to date"
@@ -106,26 +103,26 @@ if [ "$DRY" = 1 ]; then
     [ "$UNDRAFT" = 1 ] && echo "gh release edit $TAG --draft=false   (release is a draft)"
     [ ${#UPLOADS[@]} = 0 ] && [ "$UNDRAFT" = 0 ] && echo "(release already complete: no upload, no edit)"
   fi
-  echo "git add apps.json apps-tv.json icons publish.sh tools tests README.md"
+  echo "git add apps.json icons publish.sh tools tests README.md"
   echo "git commit -m '$CMSG' -m '$TRAILER'"
   echo "git push origin main"
   echo "[dry-run] nothing was changed."
   exit 0
 fi
 
-# 5. Release first, so the lists never point at missing files.
+# 5. Release first, so apps.json never points at missing files.
 if [ "$RELEASE" = missing ]; then
   gh release create "$TAG" "$FOLDER/$IOS_FILE" "$FOLDER/$TV_FILE" \
     --title "$TITLE" --notes-file "$TMP/notes.txt" >/dev/null \
-    || die "gh release create failed; the lists are not changed"
+    || die "gh release create failed; apps.json not changed"
   echo "Created release $TAG"
 else
   for f in ${UPLOADS[@]+"${UPLOADS[@]}"}; do
-    gh release upload "$TAG" "$FOLDER/$f" >/dev/null || die "gh release upload $f failed; the lists are not changed"
+    gh release upload "$TAG" "$FOLDER/$f" >/dev/null || die "gh release upload $f failed; apps.json not changed"
     echo "Uploaded $f to release $TAG"
   done
   if [ "$UNDRAFT" = 1 ]; then
-    gh release edit "$TAG" --draft=false >/dev/null || die "gh release edit failed; the lists are not changed"
+    gh release edit "$TAG" --draft=false >/dev/null || die "gh release edit failed; apps.json not changed"
     echo "Published draft release $TAG"
   fi
   [ ${#UPLOADS[@]} = 0 ] && [ "$UNDRAFT" = 0 ] && echo "Release $TAG already complete; not uploading again."
@@ -135,10 +132,10 @@ fi
 # first one is put in place.
 cd "$ROOT"
 for f in ${CHANGED[@]+"${CHANGED[@]}"}; do
-  cp "$TMP/new/$f" "$f.new" || { rm -f "${FILES[@]/%/.new}"; die "could not write $f; the lists are not changed"; }
+  cp "$TMP/new/$f" "$f.new" || { rm -f "${FILES[@]/%/.new}"; die "could not write $f; apps.json not changed"; }
 done
 for f in ${CHANGED[@]+"${CHANGED[@]}"}; do mv "$f.new" "$f"; done
-for p in apps.json apps-tv.json icons publish.sh tools tests README.md; do [ -e "$p" ] && git add "$p"; done
+for p in apps.json icons publish.sh tools tests README.md; do [ -e "$p" ] && git add "$p"; done
 if git diff --cached --quiet; then
   echo "Nothing to commit."
 else

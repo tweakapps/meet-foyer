@@ -1,30 +1,24 @@
 # How to install Foyer
 
-There are two lists: one for iPhone and one for Apple TV.
+One address has both apps: Foyer for iPhone and Foyer for Apple TV.
 
-iPhone:
 ```
 https://raw.githubusercontent.com/tweakapps/meet-foyer/main/apps.json
 ```
-Apple TV:
-```
-https://raw.githubusercontent.com/tweakapps/meet-foyer/main/apps-tv.json
-```
 
-If you added Foyer before, your iPhone list still works. Add the Apple TV list once.
+If you added Foyer before, you don't have to add it again.
 
 ## Add Foyer in Null (NullSign)
 1. Open NullSign and go to the app sources.
-2. Add a source and paste the iPhone address.
-3. If you have an Apple TV, add the Apple TV address as a second source.
+2. Add a source and paste the address.
 
 ## Add Foyer in ESign
 1. Open ESign and go to App Store.
 2. Tap App Source, then +.
-3. Paste the iPhone address and add it.
+3. Paste the address and add it.
 
 ## Install on iPhone
-1. Open the Foyer source and get the newest version.
+1. Open the Foyer source, choose Foyer for iPhone and get the newest version.
 2. Tap Install. Your iPhone asks you to confirm.
 
 ## Install on Apple TV with Null
@@ -32,7 +26,7 @@ If you added Foyer before, your iPhone list still works. Add the Apple TV list o
 2. On Apple TV, open Settings > Remotes and Devices > Remote App and Devices. Leave that screen open.
 3. On iPhone, open NullSign > Settings > Apple TV. Tap your TV and enter the code it shows. You do this once.
 4. In NullSign, open Settings > Certificates and add your Apple TV certificate. The iPhone one doesn't work for Apple TV.
-5. Open the Foyer source for Apple TV and tap Get.
+5. Open the Foyer source, choose Foyer for Apple TV and tap Get.
 6. In the Signer tab, tap Sign, then Start Signing. Keep NullSign open until it says On Apple TV.
 
 ## Update

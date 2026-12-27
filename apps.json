@@ -1,11 +1,12 @@
 {
-  "name": "Foyer for iPhone",
-  "subtitle": "Family builds of Foyer for iPhone",
-  "description": "Family builds of Foyer, a simple way to watch your media library on iPhone.",
+  "name": "Foyer",
+  "subtitle": "Family builds of Foyer for iPhone and Apple TV",
+  "description": "Family builds of Foyer, a simple way to watch your media library on iPhone and Apple TV.",
   "iconURL": "https://raw.githubusercontent.com/tweakapps/meet-foyer/main/icons/foyer.png",
   "tintColor": "#0B0B0C",
   "website": "https://meetfoyer.app",
   "featuredApps": [
+    "com.tweakapps.foyer",
     "com.tweakapps.foyer"
   ],
   "apps": [
@@ -53,6 +54,54 @@
           "localizedDescription": "Foyer 1.1 (6)\n- A new setting makes 720p films look sharper: Settings > Playback > Picture > Sharper upscaling. You can choose Sharp or Sharpest.\n- On a 4K TV you can use it for 1080p films too.\n- If your device can't keep up, Foyer turns it off for that session and tells you.",
           "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-6-f90f1b0/Foyer-ios-f90f1b0.ipa",
           "size": 28858559,
+          "minOSVersion": "26.0"
+        }
+      ]
+    },
+    {
+      "name": "Foyer for Apple TV",
+      "bundleIdentifier": "com.tweakapps.foyer",
+      "developerName": "tweakapps",
+      "subtitle": "Your media library on Apple TV",
+      "localizedDescription": "Foyer is a calm, simple way to watch your family media library on Apple TV.",
+      "iconURL": "https://raw.githubusercontent.com/tweakapps/meet-foyer/main/icons/foyer.png",
+      "tintColor": "#0B0B0C",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.1",
+          "buildVersion": "9",
+          "date": "2026-12-27T08:49:50Z",
+          "localizedDescription": "Foyer 1.1 (9)\n- Preview pictures now appear while you scan through a film, and they match the place you land on.\n- Sign in to Trakt on Apple TV by scanning a QR code with your phone. No more typing a code.\n- Home opens faster.\n- Foyer remembers where you stopped, and no longer marks things as watched when they weren't.\n- Watch Later now works on Apple TV.\n- Clearer messages when your watch history couldn't be sent.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-9-ced87a4/Foyer-tvos-ced87a4.ipa",
+          "size": 40081950,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.1",
+          "buildVersion": "8",
+          "date": "2026-12-23T17:08:20Z",
+          "localizedDescription": "Foyer 1.1 (8)\n- A fix for films that would not start on the newest iPhone and Apple TV software, with the message \"Operation not permitted\".\n- You can change the audio language when a video plays in the backup player.\n- Clearer words for adding your own Seekr key.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-8-ec351bf/Foyer-tvos-ec351bf.ipa",
+          "size": 39664529,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.1",
+          "buildVersion": "7",
+          "date": "2026-12-21T22:20:09Z",
+          "localizedDescription": "Foyer 1.1 (7)\n- Subtitles you download are kept on this device only. Foyer never saves a subtitle to your server.\n- Search results for subtitles come from Foyer's own providers. Embedded subtitles and the ones your server already has work as before.\n- A subtitle you picked is remembered per profile, and only for the same version of a title.\n- Clearer messages when a version is gone or can't be played, with Try Again and Choose Version.\n- Clearer sign-in errors, and plain words for adding, switching and removing a server.\n- \"Save Watch History To\" now says exactly where your history is saved.\n- Signing in to Trakt or SIMKL no longer turns on saving by itself.\n- On Apple TV, a series opened from Search plays the episode you opened.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-7-52df0c2/Foyer-tvos-52df0c2.ipa",
+          "size": 39613173,
+          "minOSVersion": "26.0"
+        },
+        {
+          "version": "1.1",
+          "buildVersion": "6",
+          "date": "2026-12-20T10:17:02Z",
+          "localizedDescription": "Foyer 1.1 (6)\n- A new setting makes 720p films look sharper: Settings > Playback > Picture > Sharper upscaling. You can choose Sharp or Sharpest.\n- On a 4K TV you can use it for 1080p films too.\n- If your device can't keep up, Foyer turns it off for that session and tells you.",
+          "downloadURL": "https://github.com/tweakapps/meet-foyer/releases/download/v1.1-6-f90f1b0/Foyer-tvos-f90f1b0.ipa",
+          "size": 39315160,
           "minOSVersion": "26.0"
         }
       ]

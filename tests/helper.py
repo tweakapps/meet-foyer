@@ -6,10 +6,7 @@
                         [--bad ios|tvos] [--missing ios|tvos] [--same-bundle]
   helper.py shape APPS_JSON SHAPE_JSON
   helper.py get APPS_JSON EXPR            (python expression on variable d)
-  helper.py dupapp APPS_JSON              (adds the list's app a second time)
-  helper.py dropbuild APPS_JSON BUILD     (forgets one build and its news)
-  helper.py mkcombined APPS_JSON          (an old list with both apps in it)
-  helper.py converted OLD IOS TV BUILD    (compares; BUILD's text may differ)
+  helper.py edit APPS_JSON STATEMENT      (python statement on variable d)
 """
 import argparse, json, os, plistlib, sys, zipfile
 
@@ -49,67 +46,6 @@ def mkbuild(a):
         if a.whats_new:
             md = "## What's new\n" + a.whats_new.replace("\\n", "\n") + "\n\n## Later\nnot this\n"
     open(os.path.join(a.dir, "WHAT-TO-NOTICE.md"), "w").write(md)
-
-
-def save(path, d):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(d, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-
-
-def dupapp(path):
-    d = json.load(open(path))
-    d["apps"].append(dict(d["apps"][0], name="Foyer again"))
-    save(path, d)
-
-
-def dropbuild(path, build):
-    d = json.load(open(path))
-    app = d["apps"][0]
-    app["versions"] = [v for v in app["versions"] if v["buildVersion"] != build]
-    d["news"] = [n for n in d["news"] if "(%s)" % build not in n["title"]]
-    save(path, d)
-
-
-def mkcombined(path):
-    def text(b):
-        return "Foyer 1.1 (%s)\n- line one of %s\n- line two" % (b, b)
-
-    def app(name, kind):
-        return {"name": name, "bundleIdentifier": "com.example.foyer",
-                "developerName": "x", "subtitle": "s", "localizedDescription": name,
-                "iconURL": "i", "tintColor": "#0B0B0C", "category": "entertainment",
-                "versions": [{"version": "1.1", "buildVersion": b, "date": "2026-12-2" + b,
-                              "localizedDescription": text(b),
-                              "downloadURL": "https://example.invalid/%s/%s.ipa" % (b, kind),
-                              "size": int(b) * 100 + len(kind), "minOSVersion": "26.0"}
-                             for b in ("7", "6", "5")]}
-    save(path, {"name": "Foyer", "subtitle": "both", "description": "both", "iconURL": "i",
-                "tintColor": "#0B0B0C", "website": "https://meetfoyer.app",
-                "featuredApps": ["com.example.foyer"] * 2,
-                "apps": [app("Foyer for iPhone", "ios"), app("Foyer for Apple TV", "tvos")],
-                "news": [{"title": "Foyer 1.1 (%s)" % b, "identifier": "v1.1-%s-abc1234" % b,
-                          "caption": "\n".join(text(b).split("\n")[:2]),
-                          "date": "2026-12-2" + b, "tintColor": "#0B0B0C", "notify": False,
-                          "appID": "com.example.foyer"} for b in ("7", "6", "5")]})
-
-
-def converted(old, ios, tv, build):
-    """The two lists hold exactly what the old one held, but for BUILD's text."""
-    old, new = json.load(open(old)), [json.load(open(ios)), json.load(open(tv))]
-
-    def strip(o):
-        o = json.loads(json.dumps(o))
-        for v in o.get("versions", []):
-            if v["buildVersion"] == build:
-                v["localizedDescription"] = ""
-        if "(%s)" % build in o.get("title", ""):
-            o["caption"] = ""
-        return o
-    for n, d in enumerate(new):
-        assert [strip(a) for a in d["apps"]] == [strip(old["apps"][n])], "app"
-        assert [strip(x) for x in d["news"]] == [strip(x) for x in old["news"]], "news"
-        assert d["featuredApps"] == [old["apps"][n]["bundleIdentifier"]], "featuredApps"
 
 
 def types(o):
@@ -157,23 +93,16 @@ def main():
     m.add_argument("--same-bundle", action="store_true")
     s = sp.add_parser("shape"); s.add_argument("json"); s.add_argument("shape")
     g = sp.add_parser("get"); g.add_argument("json"); g.add_argument("expr")
-    x = sp.add_parser("dupapp"); x.add_argument("json")
-    x = sp.add_parser("dropbuild"); x.add_argument("json"); x.add_argument("build")
-    x = sp.add_parser("mkcombined"); x.add_argument("json")
-    x = sp.add_parser("converted")
-    for n in ("old", "ios", "tv", "build"):
-        x.add_argument(n)
+    e = sp.add_parser("edit"); e.add_argument("json"); e.add_argument("statement")
     a = p.parse_args()
     if a.cmd == "mkbuild":
         mkbuild(a)
-    elif a.cmd == "dupapp":
-        dupapp(a.json)
-    elif a.cmd == "dropbuild":
-        dropbuild(a.json, a.build)
-    elif a.cmd == "mkcombined":
-        mkcombined(a.json)
-    elif a.cmd == "converted":
-        converted(a.old, a.ios, a.tv, a.build)
+    elif a.cmd == "edit":
+        d = json.load(open(a.json))
+        exec(a.statement, {"d": d})
+        with open(a.json, "w", encoding="utf-8") as f:
+            json.dump(d, f, indent=2, ensure_ascii=False)
+            f.write("\n")
     elif a.cmd == "shape":
         errs = []
         check(json.load(open(a.json)), json.load(open(a.shape)), "$", errs)

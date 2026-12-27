@@ -3,13 +3,9 @@
 Family builds of Foyer for iPhone and Apple TV.
 
 ## Add Foyer to your installer
-iPhone:
+One address for both apps:
 ```
 https://raw.githubusercontent.com/tweakapps/meet-foyer/main/apps.json
-```
-Apple TV:
-```
-https://raw.githubusercontent.com/tweakapps/meet-foyer/main/apps-tv.json
 ```
 
 ## Direct links
