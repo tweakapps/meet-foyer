@@ -43,4 +43,7 @@ After updating to build 9, you may need to sign in to Trakt once more.
 - Still not working? Send a picture of the message to the person who gave you Foyer.
 
 ## Signing it yourself
-The direct links to both files are on the [first page](README.md).
+Direct links to both files, on Google Drive:
+
+- [Foyer for iPhone (.ipa)](https://drive.usercontent.google.com/download?id=1YJoLJe7x8TxlVLVJ94bgTDhXZDg1xnic&export=download&confirm=t)
+- [Foyer for Apple TV (.ipa)](https://drive.usercontent.google.com/download?id=1yORyHp-PLn5OLPVVJquVxVXrJqNS6o1h&export=download&confirm=t)

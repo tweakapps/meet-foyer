@@ -12,8 +12,8 @@ https://raw.githubusercontent.com/tweakapps/meet-foyer/main/apps.json
 <!-- direct-links:start -->
 Foyer 1.1 (9):
 
-- [Foyer for iPhone (.ipa)](https://github.com/tweakapps/meet-foyer/releases/download/v1.1-9-ced87a4/Foyer-ios-ced87a4.ipa)
-- [Foyer for Apple TV (.ipa)](https://github.com/tweakapps/meet-foyer/releases/download/v1.1-9-ced87a4/Foyer-tvos-ced87a4.ipa)
+- [Foyer for iPhone (.ipa)](https://drive.usercontent.google.com/download?id=1YJoLJe7x8TxlVLVJ94bgTDhXZDg1xnic&export=download&confirm=t)
+- [Foyer for Apple TV (.ipa)](https://drive.usercontent.google.com/download?id=1yORyHp-PLn5OLPVVJquVxVXrJqNS6o1h&export=download&confirm=t)
 <!-- direct-links:end -->
 
 ## More
