@@ -81,6 +81,7 @@
       "caption": "Foyer 1.1 (9)\n- Preview pictures now appear while you scan through a film, and they match the place you land on.",
       "date": "2026-12-27T08:49:50Z",
       "tintColor": "#0B0B0C",
+      "imageURL": "https://raw.githubusercontent.com/tweakapps/meet-foyer/main/images/backdrop.png",
       "notify": false,
       "appID": "com.tweakapps.foyer"
     }
